@@ -15,9 +15,10 @@ import PasskeyVerify from '@/components/passkey-verify';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    canSignUp: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, canResetPassword, canSignUp }: Props) {
     return (
         <>
             <Head title="Log in" />
@@ -92,12 +93,14 @@ export default function Login({ status, canResetPassword }: Props) {
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
-                            <TextLink href={register()} tabIndex={5}>
-                                Sign up
-                            </TextLink>
-                        </div>
+                        {canSignUp && (
+                            <div className="text-center text-sm text-muted-foreground">
+                                New here?{' '}
+                                <TextLink href={register()} tabIndex={5}>
+                                    Create an account
+                                </TextLink>
+                            </div>
+                        )}
                     </>
                 )}
             </Form>
@@ -112,6 +115,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
+    title: 'Welcome back',
+    description: 'Log in to pick up the climb.',
 };

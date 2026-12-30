@@ -1,115 +1,79 @@
 import { useSyncExternalStore } from 'react';
 
-export type ResolvedAppearance = 'light' | 'dark';
-export type Appearance = ResolvedAppearance | 'system';
+/** The sky. Night is also the dark theme; the other three are light. */
+export type Scene = 'dawn' | 'day' | 'dusk' | 'night';
+export type Appearance = Scene | 'auto';
 
-export type UseAppearanceReturn = {
-    readonly appearance: Appearance;
-    readonly resolvedAppearance: ResolvedAppearance;
-    readonly updateAppearance: (mode: Appearance) => void;
-};
-
+const SCENES: Appearance[] = ['auto', 'dawn', 'day', 'dusk', 'night'];
 const listeners = new Set<() => void>();
-let currentAppearance: Appearance = 'system';
+let appearance: Appearance = 'auto';
+let scene: Scene = 'day';
 
-const prefersDark = (): boolean => {
-    if (typeof window === 'undefined') {
-        return false;
+// Keep these hours the same as the inline script in app.blade.php.
+export function sceneAt(hour: number): Scene {
+    if (hour >= 5 && hour < 8) {
+        return 'dawn';
     }
 
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
-const setCookie = (name: string, value: string, days = 365): void => {
-    if (typeof document === 'undefined') {
-        return;
+    if (hour >= 8 && hour < 17) {
+        return 'day';
     }
 
-    const maxAge = days * 24 * 60 * 60;
-    document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
-};
+    return hour >= 17 && hour < 19 ? 'dusk' : 'night';
+}
 
-const getStoredAppearance = (): Appearance => {
-    if (typeof window === 'undefined') {
-        return 'system';
-    }
+function apply(): void {
+    scene = appearance === 'auto' ? sceneAt(new Date().getHours()) : appearance;
 
-    return (localStorage.getItem('appearance') as Appearance) || 'system';
-};
-
-const isDarkMode = (appearance: Appearance): boolean => {
-    return appearance === 'dark' || (appearance === 'system' && prefersDark());
-};
-
-const applyTheme = (appearance: Appearance): void => {
-    if (typeof document === 'undefined') {
-        return;
-    }
-
-    const isDark = isDarkMode(appearance);
-
-    document.documentElement.classList.toggle('dark', isDark);
-    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
-};
-
-const subscribe = (callback: () => void) => {
-    listeners.add(callback);
-
-    return () => listeners.delete(callback);
-};
-
-const notify = (): void => listeners.forEach((listener) => listener());
-
-const mediaQuery = (): MediaQueryList | null => {
-    if (typeof window === 'undefined') {
-        return null;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)');
-};
-
-const handleSystemThemeChange = (): void => applyTheme(currentAppearance);
+    const root = document.documentElement;
+    root.dataset.scene = scene;
+    root.classList.toggle('dark', scene === 'night');
+    root.style.colorScheme = scene === 'night' ? 'dark' : 'light';
+    listeners.forEach((listener) => listener());
+}
 
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {
         return;
     }
 
-    if (!localStorage.getItem('appearance')) {
-        localStorage.setItem('appearance', 'system');
-        setCookie('appearance', 'system');
-    }
-
-    currentAppearance = getStoredAppearance();
-    applyTheme(currentAppearance);
-
-    // Set up system theme change listener
-    mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+    const saved = document.cookie.match(/(?:^|; )appearance=(\w+)/)?.[1];
+    appearance = SCENES.find((item) => item === saved) ?? 'auto';
+    apply();
+    // The sky moves on by itself while the page stays open.
+    window.setInterval(apply, 60_000);
 }
 
-export function useAppearance(): UseAppearanceReturn {
-    const appearance: Appearance = useSyncExternalStore(
+export function updateAppearance(next: Appearance): void {
+    appearance = next;
+    document.cookie = `appearance=${next};path=/;max-age=31536000;SameSite=Lax`;
+    apply();
+}
+
+const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+
+    return () => {
+        listeners.delete(listener);
+    };
+};
+
+export function useAppearance() {
+    const current = useSyncExternalStore(
         subscribe,
-        () => currentAppearance,
-        () => 'system',
+        () => appearance,
+        (): Appearance => 'auto',
+    );
+    const shown = useSyncExternalStore(
+        subscribe,
+        () => scene,
+        (): Scene => 'day',
     );
 
-    const resolvedAppearance: ResolvedAppearance = isDarkMode(appearance)
-        ? 'dark'
-        : 'light';
-
-    const updateAppearance = (mode: Appearance): void => {
-        currentAppearance = mode;
-
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', mode);
-
-        // Store in cookie for SSR...
-        setCookie('appearance', mode);
-
-        applyTheme(mode);
-        notify();
-    };
-
-    return { appearance, resolvedAppearance, updateAppearance } as const;
+    return {
+        appearance: current,
+        scene: shown,
+        resolvedAppearance: shown === 'night' ? 'dark' : 'light',
+        updateAppearance,
+    } as const;
 }

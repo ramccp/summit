@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Settings\MemberController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Middleware\AdminOnly;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +26,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+});
+
+Route::middleware(['auth', 'verified', AdminOnly::class])->prefix('settings/members')->name('members.')->group(function () {
+    Route::get('/', [MemberController::class, 'index'])->name('index');
+    Route::post('invites', [MemberController::class, 'invite'])->middleware('throttle:20,1')->name('invite');
+    Route::delete('invites/{invite}', [MemberController::class, 'revoke'])->name('revoke');
+    Route::put('signup', [MemberController::class, 'signup'])->name('signup');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

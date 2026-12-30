@@ -11,9 +11,26 @@ import { store } from '@/routes/register';
 
 type Props = {
     passwordRules: string;
+    invite: string | null;
+    canJoin: boolean;
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({ passwordRules, invite, canJoin }: Props) {
+    if (!canJoin) {
+        return (
+            <>
+                <Head title="Invite needed" />
+                <p>
+                    You need an invite link to join, and each link works once.
+                    Ask the person who runs this site for a new one.
+                </p>
+                <p className="mt-6">
+                    <TextLink href={login()}>Go to log in</TextLink>
+                </p>
+            </>
+        );
+    }
+
     return (
         <>
             <Head title="Register" />
@@ -25,6 +42,19 @@ export default function Register({ passwordRules }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
+                        <input
+                            type="hidden"
+                            name="invite"
+                            value={invite ?? ''}
+                        />
+                        <input
+                            type="hidden"
+                            name="timezone"
+                            value={
+                                Intl.DateTimeFormat().resolvedOptions().timeZone
+                            }
+                        />
+                        <InputError message={errors.invite} />
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Name</Label>
@@ -115,6 +145,6 @@ export default function Register({ passwordRules }: Props) {
 }
 
 Register.layout = {
-    title: 'Create an account',
-    description: 'Enter your details below to create your account',
+    title: 'Join Summit',
+    description: 'Everything you record is private to you.',
 };

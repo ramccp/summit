@@ -63,9 +63,9 @@ export default function PasskeyVerify({
                 <div className="absolute inset-0 flex items-center">
                     <Separator className="w-full" />
                 </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
-                        {separator ?? 'Or continue with email'}
+                <div className="relative flex justify-center text-sm">
+                    <span className="rounded-full bg-background px-3 text-muted-foreground">
+                        {separator ?? 'or use your email'}
                     </span>
                 </div>
             </div>
