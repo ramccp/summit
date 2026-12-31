@@ -67,6 +67,7 @@ class HandleInertiaRequests extends Middleware
             'accounts' => Account::orderBy('id')->get(['id', 'name', 'kind', 'archived']),
             'categories' => Category::orderBy('id')->get(['id', 'name', 'kind', 'icon', 'archived'])
                 ->sortByDesc(fn (Category $category) => (int) ($uses[$category->id] ?? 0))->values(),
+            'group' => $user->group?->only(['id', 'name']),
             'lastAccount' => Entry::where('kind', '!=', 'transfer')->orderByDesc('id')->value('account_id'),
         ];
     }

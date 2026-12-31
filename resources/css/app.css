@@ -83,6 +83,13 @@
     --check: #74909b;
     --late: #a0420f;
 
+    /* One per person in a group, checked for colour blindness in this order */
+    --person-1: #1f6fa3;
+    --person-2: #d9820f;
+    --person-3: #0f8f6f;
+    --person-4: #7a5cc0;
+    --person-5: #b8433a;
+
     /* Day */
     --sky-top: #93cbe8;
     --sky-low: #f4f5e4;
@@ -169,6 +176,12 @@
     --track: #42464d;
     --check: #7d838c;
     --late: #f5b469;
+
+    --person-1: #3d92cf;
+    --person-2: #d98a1e;
+    --person-3: #1fa583;
+    --person-4: #9079dc;
+    --person-5: #dc5f55;
 
     --sky-top: #131518;
     --sky-low: #353a43;

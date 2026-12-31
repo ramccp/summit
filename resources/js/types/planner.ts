@@ -20,6 +20,8 @@ export type Entry = {
     category_id: number | null;
     note: string | null;
     bill: 'photo' | 'pdf' | null;
+    /** Also counts towards the group's monthly cap. */
+    shared: boolean;
 };
 
 export type Category = {
@@ -62,4 +64,32 @@ export type QuickMoney = {
     accounts: Account[];
     categories: Category[];
     lastAccount: number | null;
+    group: { id: number; name: string } | null;
+};
+
+export type GroupTotals = {
+    cap: number;
+    spent: number;
+    left: number;
+    perDay: number | null;
+    daysLeft: number | null;
+};
+
+export type GroupPerson = {
+    id: number;
+    name: string;
+    member: boolean;
+    color: number | null;
+    spent: number;
+};
+
+/** What the group sees of a shared expense. */
+export type GroupEntry = {
+    id: number;
+    user_id: number;
+    amount: number;
+    happened_on: string;
+    note: string | null;
+    category: string;
+    icon: string;
 };

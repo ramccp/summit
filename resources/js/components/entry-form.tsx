@@ -94,6 +94,7 @@ export default function EntryForm({
         note: entry?.note ?? draft?.note ?? '',
         bill: null as File | null,
         remove_bill: false,
+        shared: entry?.shared ?? draft?.shared ?? false,
     });
     const { data, setData, errors } = form;
     const pickedAt = categories.findIndex((c) => c.id === data.category_id);
@@ -203,6 +204,18 @@ export default function EntryForm({
                         spending.
                     </p>
                 </div>
+            )}
+
+            {kind === 'expense' && money.group && (
+                <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-input bg-field px-3 has-focus-visible:outline-3 has-focus-visible:outline-ring">
+                    <input
+                        type="checkbox"
+                        checked={data.shared}
+                        onChange={(e) => setData('shared', e.target.checked)}
+                        className="size-5 accent-primary outline-none"
+                    />
+                    <span>Share with {money.group.name}</span>
+                </label>
             )}
 
             <div className="grid grid-cols-[1fr_auto] gap-2">

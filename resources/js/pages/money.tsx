@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import CategoryIcon from '@/components/category-icon';
 import DotDays from '@/components/dot-days';
@@ -7,13 +7,13 @@ import EntryForm from '@/components/entry-form';
 import EntryRow from '@/components/entry-row';
 import InputError from '@/components/input-error';
 import { useQuickAdd } from '@/components/quick-add';
+import MoneyHeader from '@/components/money-header';
 import Rupee from '@/components/rupee';
 import Sheet from '@/components/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { addDays, dueLabel, formatDay } from '@/lib/dates';
+import { dueLabel, formatDay } from '@/lib/dates';
 import { holding, rupees, typed } from '@/lib/money';
-import { money as moneyRoute } from '@/routes';
 import { update as saveBudgets } from '@/routes/budgets';
 import { setup } from '@/routes/money';
 import type {
@@ -243,6 +243,9 @@ export default function MoneyPage({
     const total = (list: AccountWithBalance[]) =>
         list.reduce((sum, account) => sum + account.balance, 0);
     const owed = -total(cards);
+    const shared = entries
+        .filter((entry) => entry.shared)
+        .reduce((sum, entry) => sum + entry.amount, 0);
     const categories = money.categories
         .filter((c) => c.kind === 'expense' && !c.archived)
         .sort((a, b) => a.id - b.id);
@@ -251,47 +254,7 @@ export default function MoneyPage({
         <>
             <Head title={`Money, ${monthName(month)}`} />
             <div className="relative mx-auto max-w-6xl px-4 md:px-6">
-                <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-6 pb-6 md:pt-4">
-                    <div>
-                        <div className="-ml-3 flex items-center">
-                            <Link
-                                href={moneyRoute.url(
-                                    addDays(`${month}-01`, -1).slice(0, 7),
-                                )}
-                                aria-label="Previous month"
-                                className="grid size-11 place-items-center rounded-full focus-ring"
-                            >
-                                <ChevronLeft className="size-5" />
-                            </Link>
-                            <span className="text-[0.95rem] font-medium">
-                                {formatDay(`${month}-01`, {
-                                    month: 'long',
-                                    year: 'numeric',
-                                })}
-                            </span>
-                            <Link
-                                href={moneyRoute.url(
-                                    addDays(`${month}-28`, 4).slice(0, 7),
-                                )}
-                                aria-label="Next month"
-                                className="grid size-11 place-items-center rounded-full focus-ring"
-                            >
-                                <ChevronRight className="size-5" />
-                            </Link>
-                            {month !== thisMonth && (
-                                <Link
-                                    href={moneyRoute.url()}
-                                    className="rounded-full px-3 py-1.5 text-sm focus-ring glass"
-                                >
-                                    This month
-                                </Link>
-                            )}
-                        </div>
-                        <h1 className="font-display text-4xl md:text-5xl">
-                            Money
-                        </h1>
-                    </div>
-                </header>
+                <MoneyHeader month={month} today={today} view="mine" />
 
                 <section className="rounded-3xl p-5 glass md:p-6">
                     <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(15rem,auto)_1fr]">
@@ -304,6 +267,12 @@ export default function MoneyPage({
                                 {totals.received > 0 &&
                                     `, ${rupees(totals.received)} received`}
                             </p>
+                            {shared > 0 && (
+                                <p className="text-muted-foreground">
+                                    {rupees(shared)} of it shared
+                                    {money.group && ` with ${money.group.name}`}
+                                </p>
+                            )}
                             {totals.limit > 0 && (
                                 <p
                                     className={`mt-3 ${totals.left < 0 ? 'font-medium text-late' : ''}`}

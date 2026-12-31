@@ -13,9 +13,15 @@ type Props = {
     passwordRules: string;
     invite: string | null;
     canJoin: boolean;
+    group: string | null;
 };
 
-export default function Register({ passwordRules, invite, canJoin }: Props) {
+export default function Register({
+    passwordRules,
+    invite,
+    canJoin,
+    group,
+}: Props) {
     if (!canJoin) {
         return (
             <>
@@ -55,6 +61,13 @@ export default function Register({ passwordRules, invite, canJoin }: Props) {
                             }
                         />
                         <InputError message={errors.invite} />
+                        {group && (
+                            <p className="text-sm">
+                                You will also join {group}, which shares one
+                                monthly cap. They see only the expenses you
+                                choose to share.
+                            </p>
+                        )}
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Name</Label>

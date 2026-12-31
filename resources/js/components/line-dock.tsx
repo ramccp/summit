@@ -14,10 +14,14 @@ const stops = [
     { title: 'Settings', href: edit.url(), match: '/settings', icon: Settings },
 ];
 
+/** The group's money is part of the Money stop. */
+const isAt = (url: string, match: string) =>
+    url.startsWith(match) || (match === '/money' && url.startsWith('/group'));
+
 /** The menu: a short railway line, with the train standing at the page you are on. */
 export default function LineDock({ onAdd }: { onAdd: () => void }) {
     const { url } = usePage();
-    const at = stops.findIndex((stop) => stop && url.startsWith(stop.match));
+    const at = stops.findIndex((stop) => stop && isAt(url, stop.match));
 
     return (
         <>
@@ -50,9 +54,7 @@ export default function LineDock({ onAdd }: { onAdd: () => void }) {
                                 key={stop.match}
                                 href={stop.href}
                                 aria-current={
-                                    url.startsWith(stop.match)
-                                        ? 'page'
-                                        : undefined
+                                    isAt(url, stop.match) ? 'page' : undefined
                                 }
                                 className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs text-muted-foreground focus-ring hover:text-foreground aria-[current]:font-semibold aria-[current]:text-primary md:text-sm"
                             >

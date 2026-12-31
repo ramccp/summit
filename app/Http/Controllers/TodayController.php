@@ -6,6 +6,7 @@ use App\Models\DayGoal;
 use App\Models\DayPriority;
 use App\Models\Entry;
 use App\Models\Task;
+use App\Support\GroupMonth;
 use App\Support\MonthMoney;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,6 +39,9 @@ class TodayController extends Controller
             'remembered' => (object) Entry::whereNotNull('note')->whereNotNull('category_id')
                 ->orderByDesc('id')->limit(300)->get(['note', 'category_id'])->reverse()
                 ->mapWithKeys(fn (Entry $entry) => [mb_strtolower($entry->note) => $entry->category_id])->all(),
+            'groupMoney' => $request->user()->group
+                ? (new GroupMonth($request->user()->group, $request->user(), $day))->totals()
+                : null,
             'budget' => (new MonthMoney($request->user(), $day))->forPage(),
         ]);
     }

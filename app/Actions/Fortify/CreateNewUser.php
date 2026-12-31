@@ -42,12 +42,11 @@ class CreateNewUser implements CreatesNewUsers
             $token = $input['invite'] ?? null;
             $invite = Invite::findOpen($token);
 
-            // Claim it in one statement, so two people cannot use the same link.
-            if ($invite && Invite::open()->whereKey($invite->id)->update(['used_at' => now()]) !== 1) {
+            if ($invite && ! $invite->claim()) {
                 $invite = null;
             }
 
-            if (! $invite && ! Setting::enabled('open_signup')) {
+            if (! $invite?->allowsSignup() && ! Setting::enabled('open_signup')) {
                 throw ValidationException::withMessages([
                     'invite' => 'This invite has been used or has expired. Ask for a new link.',
                 ]);
@@ -61,9 +60,10 @@ class CreateNewUser implements CreatesNewUsers
             ]);
             $user->is_admin = (bool) $invite?->makes_admin;
             // Someone invited in person does not also need to confirm by email.
-            $user->email_verified_at = $invite ? now() : null;
+            $user->email_verified_at = $invite?->allowsSignup() ? now() : null;
             $user->save();
 
+            $invite?->group?->admit($user);
             $invite?->update(['used_by' => $user->id]);
 
             return $user;

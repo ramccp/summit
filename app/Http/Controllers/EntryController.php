@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Entry;
 use App\Models\User;
 use App\Rules\Rupees;
+use App\Support\GroupMonth;
 use App\Support\Money;
 use App\Support\MonthMoney;
 use Illuminate\Http\RedirectResponse;
@@ -73,6 +74,7 @@ class EntryController extends Controller
             'note' => ['nullable', 'string', 'max:300'],
             'bill' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'remove_bill' => ['sometimes', 'boolean'],
+            'shared' => ['sometimes', 'boolean'],
         ], [
             'happened_on.before_or_equal' => 'Pick today or an earlier day.',
             'account_id.required' => 'Pick an account.',
@@ -89,6 +91,15 @@ class EntryController extends Controller
 
         $data['amount'] = Money::paise((string) $data['amount']);
         $data[$kind === 'transfer' ? 'category_id' : 'to_account_id'] = null;
+
+        // The group always comes from the member's own account, never from the form.
+        if ($kind !== 'expense') {
+            $data['group_id'] = null;
+        } elseif (isset($data['shared'])) {
+            $data['group_id'] = $data['shared'] ? ($entry?->group_id ?? $user->group_id) : null;
+        }
+
+        unset($data['shared']);
 
         if ($request->hasFile('bill')) {
             $data['bill'] = $request->file('bill')->store("bills/{$user->id}", 'local') ?: null;
@@ -116,10 +127,25 @@ class EntryController extends Controller
         $month = $entry->happened_on->startOfMonth();
         $left = (new MonthMoney($user, $month))->leftIn($entry->category_id);
 
-        return "{$amount} spent on {$category}.".match (true) {
+        return "{$amount} spent on {$category}.".$this->groupLeft($user, $entry).match (true) {
             $left === null => '',
             $left < 0 => ' '.Money::show(-$left)." over the {$month->format('F')} limit.",
             default => ' '.Money::show($left)." left for {$month->format('F')}.",
+        };
+    }
+
+    private function groupLeft(User $user, Entry $entry): string
+    {
+        if (! $entry->group_id || ! $user->group) {
+            return '';
+        }
+
+        $totals = (new GroupMonth($user->group, $user, $entry->happened_on))->totals();
+
+        return match (true) {
+            $totals['cap'] === 0 => " Shared with {$user->group->name}.",
+            $totals['left'] < 0 => " {$user->group->name} is ".Money::show(-$totals['left']).' over its cap.',
+            default => " {$user->group->name} has ".Money::show($totals['left']).' left.',
         };
     }
 }

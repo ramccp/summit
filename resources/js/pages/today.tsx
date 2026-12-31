@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { addDays, dueLabel, formatDay } from '@/lib/dates';
 import { rupees } from '@/lib/money';
-import { today as dayRoute } from '@/routes';
+import { group as groupRoute, today as dayRoute } from '@/routes';
 import {
     destroy as destroyGoal,
     store as storeGoal,
@@ -23,7 +23,7 @@ import {
 } from '@/routes/goals';
 import { update as updatePriority } from '@/routes/priority';
 import { store as storeTask, update as updateTask } from '@/routes/tasks';
-import type { Entry, MonthTotals, Task } from '@/types';
+import type { Entry, GroupTotals, MonthTotals, Task } from '@/types';
 
 type Props = {
     date: string;
@@ -34,6 +34,7 @@ type Props = {
     week: { date: string; done: number; total: number }[];
     spent: Entry[];
     budget: MonthTotals;
+    groupMoney: GroupTotals | null;
     remembered: Record<string, number>;
 };
 
@@ -174,9 +175,11 @@ function Week({ week, date, today }: Pick<Props, 'week' | 'date' | 'today'>) {
 function DayMoney({
     spent,
     budget,
+    groupMoney,
     isToday,
-}: Pick<Props, 'spent' | 'budget'> & { isToday: boolean }) {
+}: Pick<Props, 'spent' | 'budget' | 'groupMoney'> & { isToday: boolean }) {
     const add = useQuickAdd();
+    const { money } = usePage().props;
     const [editing, setEditing] = useState<Entry | null>(null);
     const total = spent.reduce((sum, entry) => sum + entry.amount, 0);
 
@@ -206,6 +209,18 @@ function DayMoney({
                         : budget.daysLeft === 1
                           ? `${rupees(budget.left)} of the budget left on the last day of the month.`
                           : `${rupees(budget.left)} of the budget left, about ${rupees(budget.perDay ?? 0)} a day.`}
+                </p>
+            )}
+            {isToday && money?.group && groupMoney && groupMoney.cap > 0 && (
+                <p className="mt-1 text-sm">
+                    <Link
+                        href={groupRoute.url()}
+                        className={`rounded underline underline-offset-4 focus-ring ${groupMoney.left < 0 ? 'font-medium text-late' : ''}`}
+                    >
+                        {groupMoney.left < 0
+                            ? `${money.group.name} is ${rupees(-groupMoney.left)} over its cap`
+                            : `${money.group.name} has ${rupees(groupMoney.left)} left this month`}
+                    </Link>
                 </p>
             )}
             {spent.length > 0 && (
@@ -346,6 +361,7 @@ export default function Today(props: Props) {
                         </section>
                         {date <= today && (
                             <DayMoney
+                                groupMoney={props.groupMoney}
                                 spent={spent}
                                 budget={budget}
                                 isToday={isToday}

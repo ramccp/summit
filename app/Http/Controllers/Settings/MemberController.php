@@ -18,7 +18,7 @@ class MemberController extends Controller
     {
         return Inertia::render('settings/members', [
             'members' => User::orderBy('id')->get(['id', 'name', 'is_admin']),
-            'invites' => Invite::open()->latest('id')->get(['id', 'label', 'expires_at']),
+            'invites' => Invite::open()->whereNull('group_id')->latest('id')->get(['id', 'label', 'expires_at']),
             'openSignup' => Setting::enabled('open_signup'),
         ]);
     }
@@ -35,6 +35,7 @@ class MemberController extends Controller
 
     public function revoke(Invite $invite): RedirectResponse
     {
+        abort_if($invite->group_id !== null, 404);
         $invite->delete();
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Invite cancelled.']);
 

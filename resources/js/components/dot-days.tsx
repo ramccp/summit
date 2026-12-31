@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { addDays, formatDay } from '@/lib/dates';
 import { rupees } from '@/lib/money';
-import type { Entry } from '@/types';
+import type { EntryKind } from '@/types';
 
 const HIGH = 8;
 
@@ -26,14 +26,14 @@ export default function DotDays({
 }: {
     month: string;
     today: string;
-    entries: Entry[];
+    entries: { amount: number; happened_on: string; kind?: EntryKind }[];
     picked: string | null;
     onPick: (day: string | null) => void;
 }) {
     const [over, setOver] = useState<string | null>(null);
     const totals = new Map<string, number>();
     entries
-        .filter((entry) => entry.kind === 'expense')
+        .filter((entry) => !entry.kind || entry.kind === 'expense')
         .forEach((entry) =>
             totals.set(
                 entry.happened_on,

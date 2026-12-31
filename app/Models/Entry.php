@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 /** One movement of money: spent, received, or moved between the member's own accounts. */
-#[Fillable(['kind', 'amount', 'happened_on', 'account_id', 'to_account_id', 'category_id', 'note', 'bill'])]
+#[Fillable(['kind', 'amount', 'happened_on', 'account_id', 'to_account_id', 'category_id', 'note', 'bill', 'group_id'])]
 class Entry extends Model
 {
     /** @use HasFactory<EntryFactory> */
@@ -40,6 +40,7 @@ class Entry extends Model
     {
         return [
             ...$this->only(['id', 'kind', 'amount', 'account_id', 'to_account_id', 'category_id', 'note']),
+            'shared' => $this->group_id !== null,
             'happened_on' => $this->happened_on->toDateString(),
             'bill' => match (true) {
                 $this->bill === null => null,

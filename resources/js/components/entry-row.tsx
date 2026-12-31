@@ -28,6 +28,7 @@ export default function EntryRow({
             formatDay(entry.happened_on, { day: 'numeric', month: 'short' }),
         // Under its own category there is no need to repeat it.
         entry.note && !showDay && name,
+        entry.shared && (money?.group?.name ?? 'Shared'),
         entry.kind === 'transfer' ? 'Moved' : account(entry.account_id),
     ].filter(Boolean);
 

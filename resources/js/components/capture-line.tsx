@@ -20,6 +20,7 @@ export default function CaptureLine({
     const add = useQuickAdd();
     const [line, setLine] = useState('');
     const [asTask, setAsTask] = useState(false);
+    const [shared, setShared] = useState(false);
     const [busy, setBusy] = useState(false);
     const account =
         money.accounts.find((a) => a.id === money.lastAccount && !a.archived) ??
@@ -32,6 +33,7 @@ export default function CaptureLine({
     const clear = () => {
         setLine('');
         setAsTask(false);
+        setShared(false);
     };
     const options = {
         preserveScroll: true,
@@ -47,6 +49,7 @@ export default function CaptureLine({
                 note: read.note,
                 happened_on: read.day,
                 category_id: read.category?.id ?? null,
+                shared,
             });
             clear();
         }
@@ -74,6 +77,7 @@ export default function CaptureLine({
                     happened_on: read.day,
                     category_id: read.category.id,
                     account_id: account.id,
+                    shared: shared && read.kind === 'expense',
                 },
                 { ...options, onError: change },
             );
@@ -99,7 +103,7 @@ export default function CaptureLine({
                         setLine(event.target.value);
 
                         if (!event.target.value) {
-                            setAsTask(false);
+                            clear();
                         }
                     }}
                     className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
@@ -138,6 +142,19 @@ export default function CaptureLine({
                             {read.day !== money.today &&
                                 `, ${dueLabel(read.day, money.today)}`}
                         </span>
+                        {read.kind === 'expense' && money.group && (
+                            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded has-focus-visible:outline-3 has-focus-visible:outline-ring">
+                                <input
+                                    type="checkbox"
+                                    checked={shared}
+                                    onChange={(event) =>
+                                        setShared(event.target.checked)
+                                    }
+                                    className="size-4 accent-primary outline-none"
+                                />
+                                Share with {money.group.name}
+                            </label>
+                        )}
                         {read.category && (
                             <button
                                 type="button"

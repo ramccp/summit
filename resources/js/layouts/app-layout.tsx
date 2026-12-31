@@ -69,6 +69,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 onAdd={() =>
                     setAdding({
                         kind: url.startsWith('/tasks') ? 'task' : 'expense',
+                        draft: { shared: url.startsWith('/group') },
                     })
                 }
             />

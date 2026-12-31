@@ -11,10 +11,11 @@ import { store as storeTask } from '@/routes/tasks';
 export type AddKind = 'expense' | 'income' | 'transfer' | 'task' | 'goal';
 
 export type Draft = {
-    amount: string;
-    note: string;
-    happened_on: string;
-    category_id: number | null;
+    amount?: string;
+    note?: string;
+    happened_on?: string;
+    category_id?: number | null;
+    shared?: boolean;
 };
 
 export type Adding = { kind: AddKind; draft?: Draft };

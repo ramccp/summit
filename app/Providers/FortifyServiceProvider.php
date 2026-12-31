@@ -13,6 +13,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Inertia\Response;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -70,15 +71,23 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::registerView(fn (Request $request) => Inertia::render('auth/register', [
-            'invite' => Invite::findOpen($request->query('invite')) ? $request->query('invite') : null,
-            'canJoin' => Setting::enabled('open_signup') || Invite::findOpen($request->query('invite')) !== null,
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
+        Fortify::registerView(fn (Request $request) => $this->registerPage($request));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
 
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
+    }
+
+    private function registerPage(Request $request): Response
+    {
+        $invite = Invite::findOpen($request->query('invite'));
+
+        return Inertia::render('auth/register', [
+            'invite' => $invite ? $request->query('invite') : null,
+            'group' => $invite?->group?->name,
+            'canJoin' => Setting::enabled('open_signup') || $invite?->allowsSignup() === true,
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+        ]);
     }
 
     /**

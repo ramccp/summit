@@ -1,11 +1,10 @@
-import { Form, Head, router, usePage } from '@inertiajs/react';
-import { Check, Copy } from 'lucide-react';
+import { Form, Head, router } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import InviteLink from '@/components/invite-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useClipboard } from '@/hooks/use-clipboard';
 import { invite, revoke, signup } from '@/routes/members';
 
 type Props = {
@@ -15,10 +14,6 @@ type Props = {
 };
 
 export default function Members({ members, invites, openSignup }: Props) {
-    const { flash } = usePage();
-    const link = flash.inviteLink as string | undefined;
-    const [copied, copy] = useClipboard();
-
     return (
         <>
             <Head title="Members" />
@@ -47,7 +42,7 @@ export default function Members({ members, invites, openSignup }: Props) {
                 <Heading
                     variant="small"
                     title="Invite someone"
-                    description="Makes a link that works once, for 7 days."
+                    description="Makes a link that works once, for 7 days. They get their own private space. To share a monthly cap with someone, invite them from Money, Family instead."
                 />
                 <Form {...invite.form()} resetOnSuccess>
                     {({ errors, processing }) => (
@@ -66,29 +61,7 @@ export default function Members({ members, invites, openSignup }: Props) {
                         </div>
                     )}
                 </Form>
-                {link && (
-                    <div className="space-y-2 rounded-2xl bg-accent p-4">
-                        <p className="text-sm">
-                            Copy this now and send it to them. It is not shown
-                            again.
-                        </p>
-                        <div className="flex gap-2">
-                            <Input
-                                readOnly
-                                value={link}
-                                aria-label="Invite link"
-                                onFocus={(event) => event.target.select()}
-                            />
-                            <Button
-                                type="button"
-                                onClick={() => void copy(link)}
-                            >
-                                {copied === link ? <Check /> : <Copy />}
-                                {copied === link ? 'Copied' : 'Copy'}
-                            </Button>
-                        </div>
-                    </div>
-                )}
+                <InviteLink />
                 {invites.length > 0 && (
                     <ul className="divide-y divide-border">
                         {invites.map((item) => (
