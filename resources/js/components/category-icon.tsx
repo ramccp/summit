@@ -8,6 +8,7 @@ import {
     GraduationCap,
     HeartPulse,
     House,
+    Landmark,
     PawPrint,
     PiggyBank,
     Plane,
@@ -43,6 +44,7 @@ export const ICONS = {
     phone: Smartphone,
     pet: PawPrint,
     fitness: Dumbbell,
+    loan: Landmark,
     other: CircleEllipsis,
 };
 

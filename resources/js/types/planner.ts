@@ -93,3 +93,54 @@ export type GroupEntry = {
     category: string;
     icon: string;
 };
+
+export type RepeatType = 'rent' | 'emi' | 'card' | 'bill' | 'income';
+
+/** One date on which something is to be paid or received. */
+export type Due = {
+    id: number;
+    due_on: string;
+    type: RepeatType;
+    kind: 'expense' | 'income';
+    name: string;
+    person: string | null;
+    amount: number;
+    paid: number;
+    state: 'paid' | 'skipped' | 'part' | 'late' | 'due';
+    account_id: number | null;
+    shared: boolean;
+};
+
+/** `rate` is in hundredths of a percent a year. */
+export type LoanState = {
+    balance: number;
+    principal: number;
+    rate: number;
+    emi: number;
+    monthsLeft: number | null;
+    interestLeft: number;
+    interestPaid: number;
+    nextInterest: number;
+    nextPrincipal: number;
+    endsOn: string | null;
+};
+
+export type Repeating = {
+    id: number;
+    type: RepeatType;
+    name: string;
+    every: 'week' | 'month' | 'quarter' | 'half' | 'year';
+    starts_on: string;
+    ends_on: string | null;
+    amount: number;
+    account_id: number | null;
+    category_id: number | null;
+    shared: boolean;
+    person: string | null;
+    deposit: number | null;
+    stopped: boolean;
+    paidEver: boolean;
+    thisYear: number;
+    history: Due[];
+    loan: LoanState | null;
+};

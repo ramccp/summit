@@ -3,10 +3,15 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToUser;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-/** One thing eaten. It keeps its own calories, so later changes never rewrite the past. */
+/**
+ * One thing eaten. It keeps its own calories, so later changes never rewrite the past.
+ *
+ * @property CarbonImmutable $day
+ */
 #[Fillable(['day', 'slot', 'name', 'qty', 'unit', 'kcal', 'protein', 'plan_item_id'])]
 class Meal extends Model
 {

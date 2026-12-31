@@ -119,7 +119,7 @@ export default function Progress(props: Props) {
                         </Link>
                     ))}
                 </nav>
-                <div className="grid items-start gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
                     <Trend
                         title="Body weight"
                         kind="line"

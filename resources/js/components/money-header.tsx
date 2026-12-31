@@ -1,9 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { addDays, formatDay } from '@/lib/dates';
-import { group as groupRoute, money as moneyRoute } from '@/routes';
+import {
+    bills as billsRoute,
+    group as groupRoute,
+    money as moneyRoute,
+} from '@/routes';
 
-/** Month arrows, and the switch between your own money and the group's. */
+/** Month arrows, and the switch between your own money, the group's and the bills. */
 export default function MoneyHeader({
     month,
     today,
@@ -11,10 +15,10 @@ export default function MoneyHeader({
 }: {
     month?: string;
     today?: string;
-    view: 'mine' | 'group';
+    view: 'mine' | 'group' | 'bills';
 }) {
     const { money } = usePage().props;
-    const to = view === 'mine' ? moneyRoute : groupRoute;
+    const to = { mine: moneyRoute, group: groupRoute, bills: billsRoute }[view];
     const tabs = [
         { key: 'mine', label: 'Mine', href: moneyRoute.url(month) },
         {
@@ -22,6 +26,7 @@ export default function MoneyHeader({
             label: money?.group?.name ?? 'Family',
             href: groupRoute.url(month),
         },
+        { key: 'bills', label: 'Bills', href: billsRoute.url(month) },
     ];
     const arrow = 'grid size-11 place-items-center rounded-full focus-ring';
 
@@ -65,7 +70,7 @@ export default function MoneyHeader({
                 <h1 className="font-display text-4xl md:text-5xl">Money</h1>
             </div>
             <nav
-                aria-label="Whose money"
+                aria-label="Money"
                 className="flex max-w-full rounded-full p-1 glass max-md:w-full"
             >
                 {tabs.map((tab) => (
@@ -73,7 +78,7 @@ export default function MoneyHeader({
                         key={tab.key}
                         href={tab.href}
                         aria-current={tab.key === view ? 'page' : undefined}
-                        className="min-w-0 truncate rounded-full px-5 py-2 text-center text-muted-foreground focus-ring hover:text-foreground aria-[current]:bg-primary aria-[current]:text-primary-foreground max-md:flex-1 md:max-w-60"
+                        className="min-w-0 truncate rounded-full px-5 py-2 text-center text-muted-foreground focus-ring hover:text-foreground aria-[current]:bg-primary aria-[current]:text-primary-foreground max-md:flex-1 max-md:px-2 md:max-w-60"
                     >
                         {tab.label}
                     </Link>

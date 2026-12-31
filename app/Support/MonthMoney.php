@@ -36,19 +36,19 @@ final class MonthMoney
         $spent = $sums->where('kind', 'expense')->pluck('total', 'category_id');
         $limits = Budget::inForce($first->format('Y-m'));
 
-        $this->budgets = Category::where('kind', 'expense')->orderBy('id')->get()
-            ->map(fn (Category $category) => [
-                'id' => $category->id,
-                'name' => $category->name,
-                'icon' => $category->icon,
-                'limit' => (int) ($limits[$category->id] ?? 0),
-                'spent' => (int) ($spent[$category->id] ?? 0),
-                'archived' => $category->archived,
-            ])
+        $rows = [];
+
+        foreach (Category::where('kind', 'expense')->orderBy('id')->get() as $category) {
+            $limit = (int) ($limits[$category->id] ?? 0);
+            $used = (int) ($spent[$category->id] ?? 0);
+
             // A removed category still counts in the months it was used.
-            ->filter(fn (array $row) => $row['spent'] > 0 || ($row['limit'] > 0 && ! $row['archived']))
-            ->map(fn (array $row) => array_diff_key($row, ['archived' => 0]))
-            ->values()->all();
+            if ($used > 0 || ($limit > 0 && ! $category->archived)) {
+                $rows[] = ['id' => $category->id, 'name' => $category->name, 'icon' => $category->icon, 'limit' => $limit, 'spent' => $used];
+            }
+        }
+
+        $this->budgets = $rows;
     }
 
     /** @return array<string, mixed> */

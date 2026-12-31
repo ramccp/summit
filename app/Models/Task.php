@@ -3,11 +3,16 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToUser;
+use Carbon\CarbonImmutable;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property CarbonImmutable|null $due_on
+ * @property CarbonImmutable|null $done_on
+ */
 #[Fillable(['title', 'notes', 'due_on', 'done_on'])]
 class Task extends Model
 {

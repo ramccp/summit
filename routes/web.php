@@ -9,6 +9,7 @@ use App\Http\Controllers\GymController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HealthPlanController;
 use App\Http\Controllers\MoneyController;
+use App\Http\Controllers\RepeatingController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TodayController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('goals', DayGoalController::class)->only(['store', 'update', 'destroy']);
     Route::resource('tasks', TaskController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    Route::get('bills/{month?}', [RepeatingController::class, 'index'])->name('bills');
+    Route::resource('repeating', RepeatingController::class)->only(['store', 'update', 'destroy']);
+    Route::post('repeating/{repeating}/pay', [RepeatingController::class, 'pay'])->name('repeating.pay');
+    Route::put('repeating/{repeating}/skip', [RepeatingController::class, 'skip'])->name('repeating.skip');
 
     Route::get('money/setup', [MoneyController::class, 'setup'])->name('money.setup');
     Route::get('money/{month?}', [MoneyController::class, 'show'])->name('money');

@@ -244,7 +244,7 @@ export default function Gym({ date, today, plan, sets, before }: Props) {
                     </form>
                 </section>
 
-                <div className="grid items-start gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
                     {shown.map((one) => (
                         <Exercise
                             key={`${date}${one.name.toLowerCase()}`}

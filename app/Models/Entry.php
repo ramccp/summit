@@ -3,14 +3,20 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToUser;
+use Carbon\CarbonImmutable;
 use Database\Factories\EntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
-/** One movement of money: spent, received, or moved between the member's own accounts. */
-#[Fillable(['kind', 'amount', 'happened_on', 'account_id', 'to_account_id', 'category_id', 'note', 'bill', 'group_id'])]
+/**
+ * One movement of money: spent, received, or moved between the member's own accounts.
+ *
+ * @property CarbonImmutable $happened_on
+ * @property CarbonImmutable|null $due_on
+ */
+#[Fillable(['kind', 'amount', 'happened_on', 'account_id', 'to_account_id', 'category_id', 'note', 'bill', 'group_id', 'repeating_id', 'due_on'])]
 class Entry extends Model
 {
     /** @use HasFactory<EntryFactory> */
@@ -20,7 +26,7 @@ class Entry extends Model
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'happened_on' => 'date:Y-m-d'];
+        return ['amount' => 'integer', 'happened_on' => 'date:Y-m-d', 'due_on' => 'date:Y-m-d'];
     }
 
     protected static function booted(): void

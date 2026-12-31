@@ -300,8 +300,8 @@ export default function MoneyPage({
                     </div>
                 </section>
 
-                <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1fr_1.1fr]">
-                    <div className="grid gap-4">
+                <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_1.1fr]">
+                    <div className="grid min-w-0 grid-cols-1 gap-4">
                         <section className="rounded-3xl p-5 glass md:px-6">
                             <div className="mb-1 flex items-center justify-between gap-3">
                                 <h2 className="font-display text-lg">Budget</h2>

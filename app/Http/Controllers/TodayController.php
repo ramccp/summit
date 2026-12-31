@@ -10,6 +10,7 @@ use App\Models\HealthTarget;
 use App\Models\Meal;
 use App\Models\Task;
 use App\Models\WorkoutSet;
+use App\Support\Dues;
 use App\Support\GroupMonth;
 use App\Support\MonthMoney;
 use Carbon\CarbonImmutable;
@@ -46,6 +47,8 @@ class TodayController extends Controller
             'groupMoney' => $request->user()->group
                 ? (new GroupMonth($request->user()->group, $request->user(), $day))->totals()
                 : null,
+            // What to pay or receive in the coming week, and anything missed.
+            'dues' => $day->equalTo($today) ? (new Dues($request->user()))->open($today->addDays(7)) : [],
             'health' => $day->lte($today) ? [
                 ...(HealthDay::firstWhere('day', $day->toDateString()) ?? new HealthDay)->only(['water', 'steps']),
                 'kcal' => (int) Meal::where('day', $day->toDateString())->sum('kcal'),

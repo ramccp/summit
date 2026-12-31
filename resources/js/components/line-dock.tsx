@@ -22,9 +22,10 @@ const stops = [
     null,
 ];
 
-/** The group's money is part of the Money stop. */
+/** The group's money and the bills are part of the Money stop. */
 const isAt = (url: string, match: string) =>
-    url.startsWith(match) || (match === '/money' && url.startsWith('/group'));
+    url.startsWith(match) ||
+    (match === '/money' && /^\/(group|bills)/.test(url));
 
 /** The menu: a short railway line, with the train standing at the page you are on. */
 export default function LineDock({ onAdd }: { onAdd: () => void }) {

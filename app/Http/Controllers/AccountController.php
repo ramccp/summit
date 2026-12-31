@@ -42,7 +42,7 @@ class AccountController extends Controller
             return $this->done('Account deleted.');
         }
 
-        $balance = Account::withBalances(Account::whereKey($account->id)->get())->first()->balance;
+        $balance = Account::withBalances(Account::whereKey($account->id)->get())->first()?->getAttribute('balance');
 
         if ($balance !== 0) {
             throw ValidationException::withMessages([

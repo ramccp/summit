@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToUser;
+use Carbon\CarbonImmutable;
 use Database\Factories\DayGoalFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property CarbonImmutable $day
+ */
 #[Fillable(['day', 'title', 'done'])]
 class DayGoal extends Model
 {

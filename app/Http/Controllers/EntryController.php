@@ -96,7 +96,7 @@ class EntryController extends Controller
         if ($kind !== 'expense') {
             $data['group_id'] = null;
         } elseif (isset($data['shared'])) {
-            $data['group_id'] = $data['shared'] ? ($entry?->group_id ?? $user->group_id) : null;
+            $data['group_id'] = $data['shared'] ? ($entry->group_id ?? $user->group_id) : null;
         }
 
         unset($data['shared']);

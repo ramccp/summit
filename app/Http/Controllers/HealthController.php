@@ -11,6 +11,7 @@ use App\Models\WorkoutSet;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -85,8 +86,9 @@ class HealthController extends Controller
             'items.*.protein' => ['nullable', 'integer', 'min:0', 'max:10000'],
         ]);
 
-        DB::transaction(fn () => collect($data['items'])->each(
+        DB::transaction(fn () => array_map(
             fn (array $item) => Meal::create([...$item, 'slot' => $data['slot'], 'day' => $day->toDateString()]),
+            $data['items'],
         ));
 
         return back();
@@ -156,8 +158,10 @@ class HealthController extends Controller
     /**
      * The calories this member last used for each food, so a food typed once
      * with its calories never needs them again.
+     *
+     * @return Collection<int, array<string, mixed>>
      */
-    private function knownFoods()
+    private function knownFoods(): Collection
     {
         return Meal::whereNotNull('kcal')->orderByDesc('id')->limit(400)->get(['name', 'qty', 'unit', 'kcal', 'protein'])
             ->unique(fn (Meal $meal) => mb_strtolower($meal->name))

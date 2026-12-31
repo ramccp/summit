@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useState } from 'react';
 import AddLine from '@/components/add-line';
 import CaptureLine from '@/components/capture-line';
+import DueList from '@/components/due-list';
 import EntryForm from '@/components/entry-form';
 import EntryRow from '@/components/entry-row';
 import { useQuickAdd } from '@/components/quick-add';
@@ -17,6 +18,7 @@ import { addDays, dueLabel, formatDay } from '@/lib/dates';
 import { litres } from '@/lib/health';
 import { rupees } from '@/lib/money';
 import {
+    bills as billsRoute,
     group as groupRoute,
     gym as gymRoute,
     health as healthRoute,
@@ -31,6 +33,7 @@ import { update as updateHealth } from '@/routes/health';
 import { update as updatePriority } from '@/routes/priority';
 import { store as storeTask, update as updateTask } from '@/routes/tasks';
 import type {
+    Due,
     Entry,
     GroupTotals,
     HealthTargets,
@@ -48,6 +51,7 @@ type Props = {
     spent: Entry[];
     budget: MonthTotals;
     groupMoney: GroupTotals | null;
+    dues: Due[];
     health: {
         water: number;
         steps: number | null;
@@ -404,10 +408,10 @@ export default function Today(props: Props) {
                     />
                 </header>
 
-                <div className="grid items-start gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
                     <Priority key={date} date={date} priority={priority} />
 
-                    <div className="grid gap-4">
+                    <div className="grid min-w-0 grid-cols-1 gap-4">
                         <section className="rounded-3xl p-5 glass md:px-6">
                             <h2 className="mb-2 font-display text-lg">Tasks</h2>
                             {tasks.map((task) => (
@@ -448,6 +452,25 @@ export default function Today(props: Props) {
                                 />
                             </div>
                         </section>
+                        {props.dues.length > 0 && (
+                            <section className="rounded-3xl p-5 glass md:px-6">
+                                <div className="mb-1 flex items-center justify-between gap-3">
+                                    <h2 className="font-display text-lg">
+                                        To pay and receive
+                                    </h2>
+                                    <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        asChild
+                                    >
+                                        <Link href={billsRoute.url()}>
+                                            All bills
+                                        </Link>
+                                    </Button>
+                                </div>
+                                <DueList dues={props.dues} today={today} />
+                            </section>
+                        )}
                         {date <= today && (
                             <DayMoney
                                 groupMoney={props.groupMoney}
@@ -458,7 +481,7 @@ export default function Today(props: Props) {
                         )}
                     </div>
 
-                    <div className="grid gap-4">
+                    <div className="grid min-w-0 grid-cols-1 gap-4">
                         <section className="rounded-3xl p-5 glass md:px-6">
                             <h2 className="mb-2 font-display text-lg">
                                 Goals of the day

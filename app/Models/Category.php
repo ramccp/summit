@@ -17,7 +17,7 @@ class Category extends Model
     /** The pictures a category can have. Keep the same as category-icon.tsx. */
     public const ICONS = [
         'basket', 'food', 'bus', 'fuel', 'bill', 'home', 'health', 'shopping', 'family', 'education',
-        'fun', 'work', 'store', 'savings', 'gift', 'plane', 'phone', 'pet', 'fitness', 'other',
+        'fun', 'work', 'store', 'savings', 'gift', 'plane', 'phone', 'pet', 'fitness', 'loan', 'other',
     ];
 
     protected $attributes = ['archived' => false, 'icon' => 'other'];

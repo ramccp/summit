@@ -3,10 +3,15 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToUser;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-/** One day's water (ml), steps and body weight (grams). */
+/**
+ * One day's water (ml), steps and body weight (grams).
+ *
+ * @property CarbonImmutable $day
+ */
 #[Fillable(['day', 'water', 'steps', 'weight'])]
 class HealthDay extends Model
 {

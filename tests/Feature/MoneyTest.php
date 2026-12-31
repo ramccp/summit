@@ -217,7 +217,7 @@ class MoneyTest extends TestCase
     public function test_money_pages_open_and_odd_months_do_not()
     {
         $this->add();
-        $this->get(route('money.setup'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('money-setup')->has('accounts', 2)->has('categories', 16));
+        $this->get(route('money.setup'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('money-setup')->has('accounts', 2)->has('categories', 18));
         $this->get(route('today'))->assertInertia(fn (Assert $page) => $page->has('spent', 1)->where('budget.spent', 25000)->where('money.lastAccount', $this->cash->id));
         $this->get('/money/2027-13')->assertNotFound();
         $this->get('/money/nonsense')->assertNotFound();

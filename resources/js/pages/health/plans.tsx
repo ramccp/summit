@@ -379,7 +379,7 @@ export default function Plans({ today, plans }: Props) {
                         Add a plan
                     </Button>
                 </section>
-                <div className="grid items-start gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
                     {plans.map((plan) => (
                         <PlanCard
                             key={plan.id}

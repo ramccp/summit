@@ -12,6 +12,7 @@ use App\Support\MonthMoney;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -73,7 +74,8 @@ class MoneyController extends Controller
         ]);
     }
 
-    private function accounts()
+    /** @return Collection<int, array<string, mixed>> */
+    private function accounts(): Collection
     {
         return Account::withBalances(Account::orderBy('id')->get())
             ->map->only(['id', 'name', 'kind', 'opening', 'balance', 'archived']);

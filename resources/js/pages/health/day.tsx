@@ -549,9 +549,9 @@ export default function HealthDay(props: Props) {
                     date={props.date}
                     today={props.today}
                 />
-                <div className="grid items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
                     <FoodCard {...props} />
-                    <div className="grid gap-4">
+                    <div className="grid min-w-0 grid-cols-1 gap-4">
                         <Water {...props} />
                         <Steps {...props} />
                         <Weight {...props} />

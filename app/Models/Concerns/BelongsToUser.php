@@ -22,7 +22,9 @@ trait BelongsToUser
         });
 
         static::creating(function (self $model): void {
-            $model->user_id ??= Auth::id();
+            if (! $model->getAttribute('user_id')) {
+                $model->setAttribute('user_id', Auth::id());
+            }
         });
     }
 

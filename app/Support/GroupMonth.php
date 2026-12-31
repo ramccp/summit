@@ -6,7 +6,9 @@ use App\Models\Entry;
 use App\Models\Group;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use stdClass;
 
 /** One month of a group's shared spending, as seen by one of its members. */
 final class GroupMonth
@@ -43,7 +45,7 @@ final class GroupMonth
      * What the group may know about a shared expense: how much, when, on what
      * and by whom. Never the account it was paid from, nor the bill.
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, array{id: int, user_id: int, amount: int, happened_on: string, note: string|null, category: string, icon: string}>
      */
     public function entries(): Collection
     {
@@ -52,21 +54,21 @@ final class GroupMonth
             ->orderByDesc('entries.happened_on')->orderByDesc('entries.id')
             ->toBase()
             ->get(['entries.id', 'entries.user_id', 'entries.amount', 'entries.happened_on', 'entries.note', 'categories.name as category', 'categories.icon'])
-            ->map(fn (object $row) => [
+            ->map(fn (stdClass $row) => [
                 'id' => (int) $row->id,
                 'user_id' => (int) $row->user_id,
                 'amount' => (int) $row->amount,
                 'happened_on' => substr($row->happened_on, 0, 10),
-                'note' => $row->note,
-                'category' => $row->category ?? 'Other',
-                'icon' => $row->icon ?? 'other',
+                'note' => $row->note === null ? null : (string) $row->note,
+                'category' => (string) ($row->category ?? 'Other'),
+                'icon' => (string) ($row->icon ?? 'other'),
             ]);
     }
 
     /**
      * Everyone in the group now, and anyone who has left but shared something this month.
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, array{id: int, name: string, member: bool, color: int|null, spent: int}>
      */
     public function people(): Collection
     {
@@ -88,8 +90,12 @@ final class GroupMonth
             });
     }
 
-    /** The one place that reads across members, and only what they shared with this group. */
-    private function shared()
+    /**
+     * The one place that reads across members, and only what they shared with this group.
+     *
+     * @return Builder<Entry>
+     */
+    private function shared(): Builder
     {
         return Entry::withoutGlobalScope('owner')->where('entries.group_id', $this->group->id)
             ->where('entries.kind', 'expense')->whereBetween('entries.happened_on', $this->range);

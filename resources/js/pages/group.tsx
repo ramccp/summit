@@ -384,8 +384,8 @@ export default function GroupPage({
                     </div>
                 </section>
 
-                <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
-                    <div className="grid gap-4">
+                <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+                    <div className="grid min-w-0 grid-cols-1 gap-4">
                         <section className="rounded-3xl p-5 glass md:px-6">
                             <h2 className="mb-1 font-display text-lg">
                                 What it went on

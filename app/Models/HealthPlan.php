@@ -10,7 +10,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
-/** A diet or workout plan that runs between two dates. */
+/**
+ * A diet or workout plan that runs between two dates.
+ *
+ * @property CarbonImmutable $starts_on
+ * @property CarbonImmutable $ends_on
+ */
 #[Fillable(['kind', 'title', 'starts_on', 'ends_on', 'file'])]
 class HealthPlan extends Model
 {
