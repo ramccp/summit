@@ -42,8 +42,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         static::created(fn (User $user) => StarterMoney::giveTo($user));
         static::deleting(fn (User $user) => $user->group?->depart($user));
-        // The database removes the member's rows; their bill photos are files.
-        static::deleted(fn (User $user) => Storage::disk('local')->deleteDirectory("bills/{$user->id}"));
+        // The database removes the member's rows; their bills and plans are files.
+        static::deleted(function (User $user): void {
+            Storage::disk('local')->deleteDirectory("bills/{$user->id}");
+            Storage::disk('local')->deleteDirectory("plans/{$user->id}");
+        });
     }
 
     /**

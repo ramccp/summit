@@ -14,16 +14,29 @@ import TickRow from '@/components/tick-row';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { addDays, dueLabel, formatDay } from '@/lib/dates';
+import { litres } from '@/lib/health';
 import { rupees } from '@/lib/money';
-import { group as groupRoute, today as dayRoute } from '@/routes';
+import {
+    group as groupRoute,
+    gym as gymRoute,
+    health as healthRoute,
+    today as dayRoute,
+} from '@/routes';
 import {
     destroy as destroyGoal,
     store as storeGoal,
     update as updateGoal,
 } from '@/routes/goals';
+import { update as updateHealth } from '@/routes/health';
 import { update as updatePriority } from '@/routes/priority';
 import { store as storeTask, update as updateTask } from '@/routes/tasks';
-import type { Entry, GroupTotals, MonthTotals, Task } from '@/types';
+import type {
+    Entry,
+    GroupTotals,
+    HealthTargets,
+    MonthTotals,
+    Task,
+} from '@/types';
 
 type Props = {
     date: string;
@@ -35,6 +48,13 @@ type Props = {
     spent: Entry[];
     budget: MonthTotals;
     groupMoney: GroupTotals | null;
+    health: {
+        water: number;
+        steps: number | null;
+        kcal: number;
+        sets: number;
+        targets: HealthTargets;
+    } | null;
     remembered: Record<string, number>;
 };
 
@@ -247,6 +267,75 @@ function DayMoney({
     );
 }
 
+function DayHealth({
+    date,
+    health,
+}: {
+    date: string;
+    health: NonNullable<Props['health']>;
+}) {
+    const { water, steps, kcal, sets, targets } = health;
+    const rows = [
+        {
+            label: 'Water',
+            value: `${litres(water)} of ${litres(targets.water)}`,
+            href: healthRoute.url(date),
+        },
+        {
+            label: 'Steps',
+            value: steps === null ? 'Not added' : steps.toLocaleString('en-IN'),
+            href: healthRoute.url(date),
+        },
+        {
+            label: 'Food',
+            value: `${kcal.toLocaleString('en-IN')} kcal`,
+            href: healthRoute.url(date),
+        },
+        {
+            label: 'Gym',
+            value: sets ? `${sets} ${sets === 1 ? 'set' : 'sets'}` : 'No sets',
+            href: gymRoute.url(date),
+        },
+    ];
+
+    return (
+        <section className="rounded-3xl p-5 glass md:px-6">
+            <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-lg">Health</h2>
+                <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                        router.put(
+                            updateHealth.url(date),
+                            { water: water + 250 },
+                            stay,
+                        )
+                    }
+                >
+                    Drank a glass
+                </Button>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-x-6">
+                {rows.map((row) => (
+                    <Link
+                        key={row.label}
+                        href={row.href}
+                        className="-mx-2 rounded-xl px-2 py-1.5 focus-ring hover:bg-accent/60"
+                    >
+                        <span className="block text-sm text-muted-foreground">
+                            {row.label}
+                        </span>
+                        <span className="font-medium tabular-nums">
+                            {row.value}
+                        </span>
+                    </Link>
+                ))}
+            </div>
+        </section>
+    );
+}
+
 export default function Today(props: Props) {
     const { date, today, priority, goals, tasks, week, spent, budget } = props;
     const { auth } = usePage().props;
@@ -413,6 +502,10 @@ export default function Today(props: Props) {
                                 />
                             </div>
                         </section>
+
+                        {props.health && (
+                            <DayHealth date={date} health={props.health} />
+                        )}
 
                         <Week week={week} date={date} today={today} />
                     </div>

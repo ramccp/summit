@@ -28,6 +28,10 @@ Every amount is stored in whole paise (`App\Support\Money`). Moving money betwee
 
 Up to five people can share one monthly cap. An expense is stored once, on the member who paid; sharing it sets `entries.group_id`, so it counts in their own spending and off the cap. `App\Support\GroupMonth` is the only code that reads across members, and it returns only shared expenses, without the account or the bill. `tests/Feature/GroupTest.php` checks this.
 
+## Health
+
+Water, steps, body weight, food, gym sets, and diet and workout plans that run between two dates. Plan files are read in the browser (`resources/js/lib/read-file.ts`), so they go to no outside service; `plan-text.ts` turns the text into days, meals and exercises, and the member checks it before saving. Calories come from a small table of typical values in `foods.ts` and are estimates. A food it does not know is never guessed: the member types its calories once and they are remembered.
+
 ## Checks
 
-`php artisan test`, `npm run check` and `npm run types:check`. To test on MySQL: `DB_CONNECTION=mysql DB_DATABASE=summit_test php artisan test`.
+`php artisan test`, `npm test`, `npm run check` and `npm run types:check`. To test on MySQL: `DB_CONNECTION=mysql DB_DATABASE=summit_test php artisan test`.
