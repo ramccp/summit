@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Account;
+use App\Models\Category;
+use App\Models\Entry;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +45,29 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'money' => fn () => $request->user() ? $this->quickMoney($request->user()) : null,
+        ];
+    }
+
+    /**
+     * What the + button needs on every page: the most used choices come first,
+     * so an expense is an amount and one tap. Removed accounts and categories are
+     * included, marked, because old entries still show their names.
+     *
+     * @return array<string, mixed>
+     */
+    private function quickMoney(User $user): array
+    {
+        $since = $user->today()->subDays(90)->toDateString();
+        $uses = Entry::where('happened_on', '>=', $since)->whereNotNull('category_id')
+            ->groupBy('category_id')->selectRaw('category_id, count(*) as uses')->toBase()->pluck('uses', 'category_id');
+
+        return [
+            'today' => $user->today()->toDateString(),
+            'accounts' => Account::orderBy('id')->get(['id', 'name', 'kind', 'archived']),
+            'categories' => Category::orderBy('id')->get(['id', 'name', 'kind', 'icon', 'archived'])
+                ->sortByDesc(fn (Category $category) => (int) ($uses[$category->id] ?? 0))->values(),
+            'lastAccount' => Entry::where('kind', '!=', 'transfer')->orderByDesc('id')->value('account_id'),
         ];
     }
 }

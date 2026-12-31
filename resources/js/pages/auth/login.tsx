@@ -116,5 +116,5 @@ export default function Login({ status, canResetPassword, canSignUp }: Props) {
 
 Login.layout = {
     title: 'Welcome back',
-    description: 'Log in to pick up the climb.',
+    description: 'Log in to carry on up the hill.',
 };

@@ -47,93 +47,102 @@
 
     --color-late: var(--late);
     --color-check: var(--check);
+    --color-track: var(--track);
+    --color-page: var(--page);
     --color-field: var(--field);
 }
 
 :root {
-    --ink: #17312d;
-    --background: #f7faf7;
+    --ink: #152b35;
+    --background: #f6fafb;
     --foreground: var(--ink);
-    --card: #f7faf7;
+    --card: #f6fafb;
     --card-foreground: var(--ink);
-    --popover: #f7faf7;
+    --popover: #f6fafb;
     --popover-foreground: var(--ink);
-    --primary: #1d5b54;
+    --primary: #14536b;
     --primary-foreground: #ffffff;
-    --secondary: #d9e7df;
+    --secondary: #d6e5ea;
     --secondary-foreground: var(--ink);
-    --muted: #e3ede6;
-    --muted-foreground: #48605b;
-    --accent: #d6e6dd;
+    --muted: #e2ecef;
+    --muted-foreground: #465d67;
+    --accent: #d3e4ea;
     --accent-foreground: var(--ink);
     --destructive: #a8324a;
     --destructive-foreground: #a8324a;
-    --border: #c8d8ce;
-    --input: #a9c0b5;
-    --ring: #1d5b54;
+    --border: #c5d6dc;
+    --input: #a5bcc5;
+    --ring: #14536b;
     --radius: 0.75rem;
 
-    --page: #cfe0cf;
-    --glass: rgb(248 252 249 / 0.82);
+    --page: #dbe8dd;
+    --glass: rgb(247 252 252 / 0.84);
     --glass-edge: rgb(255 255 255 / 0.75);
     --field: rgb(255 255 255 / 0.7);
-    --track: #bfd3c7;
-    --check: #7b978d;
-    --late: #a34a16;
+    --track: #c3d5dc;
+    --check: #74909b;
+    --late: #a0420f;
 
     /* Day */
-    --sky-top: #a9d3e6;
-    --sky-low: #eef4e4;
-    --sun: #ffe39a;
-    --sun-at: translate(935px, 150px);
-    --cloud: rgb(255 255 255 / 0.85);
-    --ridge-far: #a7c7d0;
-    --ridge-mid: #7fabae;
-    --peak-lit: #6b93a0;
-    --peak-shade: #466d7d;
-    --snow: #ffffff;
-    --ground-1: #8fb78d;
-    --ground-2: #cfe0cf;
-    --pine: #2f6656;
-    --trunk: #5d4a3c;
-    --trail: #fdfaf0;
-    --pole: #33424a;
-    --flag: #f0a32f;
-    --flag-idle: #ffffff;
-    --roof: #7a3b46;
-    --wall: #f1e3d0;
-    --window: #ffd675;
-    --tent: #d9603f;
-    --climber: #c93f56;
-    --climber-dark: #2b2f3a;
+    --sky-top: #93cbe8;
+    --sky-low: #f4f5e4;
+    --sun: #ffe28c;
+    --sun-at: translate(740px, 128px);
+    --mist: #ffffff;
+    --ridge-far: #b0d2df;
+    --ridge-mid: #84b3bf;
+    --hill-back: #6aa596;
+    --hill: #57976a;
+    --bush: #418056;
+    --ground-1: #8dbb7f;
+    --ground-2: #dbe8dd;
+    --leaf: #2d6a4c;
+    --trunk: #5b5148;
+    --stone: #b9b4a6;
+    --rail: #4b4f55;
+    --pole: #2f3d44;
+    --lamp: #ffc247;
+    --lamp-off: #eef3f2;
+    --roof: #a8452f;
+    --wall: #f7ecd8;
+    --window: #ffe39c;
+    --train: #1f6fa3;
+    --train-band: #f7ecd8;
+    --wheel: #22303a;
+    --steam: rgb(255 255 255 / 0.85);
+    --bird: #3c6272;
 }
 
 [data-scene='dawn'] {
-    --sky-top: #f3b9b4;
-    --sky-low: #fdeacb;
-    --sun: #fff3c4;
-    --sun-at: translate(925px, 246px);
-    --cloud: rgb(255 248 242 / 0.8);
-    --ridge-far: #dcb0bd;
-    --ridge-mid: #ad94b4;
-    --peak-lit: #9a83a9;
-    --peak-shade: #675a86;
-    --ground-1: #9dba93;
+    --sky-top: #ffd09c;
+    --sky-low: #fff4dc;
+    --sun: #fffbe6;
+    --sun-at: translate(890px, 176px);
+    --mist: #fff6e6;
+    --ridge-far: #cfd3d6;
+    --ridge-mid: #a0bcc1;
+    --hill-back: #7dab9c;
+    --hill: #659c70;
+    --bush: #4d875c;
+    --ground-1: #a3c48d;
 }
 
 [data-scene='dusk'] {
-    --sky-top: #b6a5dc;
-    --sky-low: #ffc79c;
-    --sun: #ffe0a0;
-    --sun-at: translate(930px, 262px);
-    --cloud: rgb(255 230 220 / 0.75);
-    --ridge-far: #c48fae;
-    --ridge-mid: #8f739f;
-    --peak-lit: #846a99;
-    --peak-shade: #504673;
-    --ground-1: #86a385;
-    --ground-2: #c4d4c2;
-    --page: #c4d4c2;
+    --sky-top: #f59f63;
+    --sky-low: #ffe4a8;
+    --sun: #fff2c0;
+    --sun-at: translate(560px, 196px);
+    --mist: #ffdfae;
+    --ridge-far: #c4a49a;
+    --ridge-mid: #6f929e;
+    --hill-back: #4a7f80;
+    --hill: #3b7460;
+    --bush: #2d614f;
+    --ground-1: #7ba383;
+    --ground-2: #d3e0d8;
+    --page: #d3e0d8;
+    --lamp-off: #d9dcd4;
+    --leaf: #205141;
 }
 
 .dark {
@@ -141,8 +150,8 @@
     --background: #24262b;
     --card: #24262b;
     --popover: #2b2d32;
-    --primary: #8fd0c1;
-    --primary-foreground: #14211e;
+    --primary: #8cc9e6;
+    --primary-foreground: #10212a;
     --secondary: #383b41;
     --muted: #2f3237;
     --muted-foreground: #a9aeb6;
@@ -151,7 +160,7 @@
     --destructive-foreground: #ff9bab;
     --border: #3b3e45;
     --input: #50545c;
-    --ring: #8fd0c1;
+    --ring: #8cc9e6;
 
     --page: #191b1e;
     --glass: rgb(36 38 43 / 0.86);
@@ -161,26 +170,31 @@
     --check: #7d838c;
     --late: #f5b469;
 
-    --sky-top: #15171a;
-    --sky-low: #343942;
+    --sky-top: #131518;
+    --sky-low: #353a43;
     --sun: #f2f3ee;
-    --sun-at: translate(940px, 130px);
-    --cloud: rgb(255 255 255 / 0.06);
-    --ridge-far: #3b414b;
-    --ridge-mid: #2f343c;
-    --peak-lit: #59616d;
-    --peak-shade: #3d434d;
-    --snow: #dfe4ea;
-    --ground-1: #25292c;
+    --sun-at: translate(740px, 124px);
+    --mist: #5a626e;
+    --ridge-far: #3a404a;
+    --ridge-mid: #30353e;
+    --hill-back: #292e35;
+    --hill: #23272b;
+    --bush: #2f353a;
+    --ground-1: #1e2124;
     --ground-2: #191b1e;
-    --pine: #1f2a29;
-    --trunk: #2b2a2a;
-    --trail: #b9c0c9;
-    --pole: #c9ced6;
-    --flag-idle: #7e8590;
-    --roof: #43353b;
-    --wall: #6a6765;
-    --climber-dark: #0f1114;
+    --leaf: #3a4246;
+    --trunk: #3a3d42;
+    --stone: #4a4f58;
+    --rail: #6b727d;
+    --pole: #8f97a3;
+    --lamp-off: #4a505a;
+    --roof: #6b3f38;
+    --wall: #77736c;
+    --train: #3a7fae;
+    --train-band: #cfd4da;
+    --wheel: #0f1114;
+    --steam: rgb(255 255 255 / 0.16);
+    --bird: transparent;
 }
 
 @utility glass {
@@ -191,6 +205,14 @@
 
 @utility sky {
     background: linear-gradient(var(--sky-top), var(--sky-low) 72%);
+}
+
+/* A stretch of railway: one rail over its sleepers. */
+@utility rail {
+    background:
+        linear-gradient(var(--rail), var(--rail)) 0 0 / 100% 2px no-repeat,
+        repeating-linear-gradient(90deg, var(--rail) 0 3px, transparent 3px 9px)
+            0 2px / 100% 4px no-repeat;
 }
 
 @utility focus-ring {
@@ -212,6 +234,19 @@
 
 .scene-sun {
     transition: transform 1.2s ease-in-out;
+}
+
+/* On a phone the sun sits beside the greeting. In between there is no clear sky for it. */
+@media (max-width: 767px) {
+    .scene-sun {
+        transform: translate(1006px, -48px) !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+    .scene-sun {
+        display: none;
+    }
 }
 
 @layer base {

@@ -2,13 +2,19 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useState } from 'react';
 import AddLine from '@/components/add-line';
-import { MountainScene } from '@/components/scene';
-import SkySwitch from '@/components/sky-switch';
+import CaptureLine from '@/components/capture-line';
+import EntryForm from '@/components/entry-form';
+import EntryRow from '@/components/entry-row';
+import { useQuickAdd } from '@/components/quick-add';
+import Rupee from '@/components/rupee';
+import { HillScene } from '@/components/scene';
+import Sheet from '@/components/sheet';
 import TaskDialog from '@/components/task-dialog';
 import TickRow from '@/components/tick-row';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { addDays, dueLabel, formatDay } from '@/lib/dates';
+import { rupees } from '@/lib/money';
 import { today as dayRoute } from '@/routes';
 import {
     destroy as destroyGoal,
@@ -17,7 +23,7 @@ import {
 } from '@/routes/goals';
 import { update as updatePriority } from '@/routes/priority';
 import { store as storeTask, update as updateTask } from '@/routes/tasks';
-import type { Task } from '@/types';
+import type { Entry, MonthTotals, Task } from '@/types';
 
 type Props = {
     date: string;
@@ -26,6 +32,9 @@ type Props = {
     goals: { id: number; title: string; done: boolean }[];
     tasks: Task[];
     week: { date: string; done: number; total: number }[];
+    spent: Entry[];
+    budget: MonthTotals;
+    remembered: Record<string, number>;
 };
 
 const stay = { preserveScroll: true, preserveState: true } as const;
@@ -40,16 +49,16 @@ function greeting(): string {
     return hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
 }
 
-function climbLine(done: number, total: number): string {
+function rideLine(done: number, total: number): string {
     if (total === 0) {
-        return 'Nothing planned yet. Add one thing and the climb begins.';
+        return 'Nothing planned yet. Add one thing and the train sets off.';
     }
 
     if (done === total) {
-        return `All ${total} done. You reached the top.`;
+        return `All ${total} done. You are at the top.`;
     }
 
-    return `${done} of ${total} done, ${total - done} more to the top.`;
+    return `${done} of ${total} done, ${total - done} more ${total - done === 1 ? 'stop' : 'stops'} to the top.`;
 }
 
 function Priority({ date, priority }: Pick<Props, 'date' | 'priority'>) {
@@ -102,7 +111,7 @@ function Priority({ date, priority }: Pick<Props, 'date' | 'priority'>) {
     );
 }
 
-/** Seven peaks, one per day: as tall as the day was full, as filled as it got done. */
+/** Seven hills, one per day: as tall as the day was full, as filled as it got done. */
 function Week({ week, date, today }: Pick<Props, 'week' | 'date' | 'today'>) {
     const most = Math.max(4, ...week.map((day) => day.total));
 
@@ -111,7 +120,7 @@ function Week({ week, date, today }: Pick<Props, 'week' | 'date' | 'today'>) {
             <h2 className="font-display text-lg">This week</h2>
             <div className="mt-3 grid grid-cols-7">
                 {week.map((day) => {
-                    const height = 10 + (day.total / most) * 58;
+                    const height = 5 + (day.total / most) * 40;
                     const filled = day.total ? day.done / day.total : 0;
 
                     return (
@@ -125,24 +134,24 @@ function Week({ week, date, today }: Pick<Props, 'week' | 'date' | 'today'>) {
                             className="flex flex-col items-center gap-1 rounded-xl py-2 text-xs text-muted-foreground focus-ring aria-[current]:bg-accent aria-[current]:text-foreground"
                         >
                             <svg
-                                viewBox="0 0 40 70"
-                                className="h-20 w-full max-w-12"
+                                viewBox="0 0 40 48"
+                                className="w-full max-w-16"
                                 aria-hidden
                             >
                                 <clipPath id={`done-${day.date}`}>
                                     <rect
                                         width="40"
                                         x="0"
-                                        y={70 - height * filled}
+                                        y={48 - height * filled}
                                         height={height * filled}
                                     />
                                 </clipPath>
                                 <path
-                                    d={`M1 70 20 ${70 - height} 39 70Z`}
+                                    d={`M0 48C10 48 11 ${48 - height} 20 ${48 - height}S30 48 40 48Z`}
                                     fill="var(--track)"
                                 />
                                 <path
-                                    d={`M1 70 20 ${70 - height} 39 70Z`}
+                                    d={`M0 48C10 48 11 ${48 - height} 20 ${48 - height}S30 48 40 48Z`}
                                     fill="var(--primary)"
                                     clipPath={`url(#done-${day.date})`}
                                 />
@@ -162,8 +171,69 @@ function Week({ week, date, today }: Pick<Props, 'week' | 'date' | 'today'>) {
     );
 }
 
+function DayMoney({
+    spent,
+    budget,
+    isToday,
+}: Pick<Props, 'spent' | 'budget'> & { isToday: boolean }) {
+    const add = useQuickAdd();
+    const [editing, setEditing] = useState<Entry | null>(null);
+    const total = spent.reduce((sum, entry) => sum + entry.amount, 0);
+
+    return (
+        <section className="rounded-3xl p-5 glass md:px-6">
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <h2 className="font-display text-lg">Spent</h2>
+                    <p className="mt-1 font-display text-3xl">
+                        <Rupee paise={total} />
+                    </p>
+                </div>
+                <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => add('expense')}
+                >
+                    Add expense
+                </Button>
+            </div>
+            {isToday && budget.limit > 0 && (
+                <p
+                    className={`mt-1 text-sm ${budget.left < 0 ? 'font-medium text-late' : 'text-muted-foreground'}`}
+                >
+                    {budget.left < 0
+                        ? `This month is ${rupees(-budget.left)} over budget.`
+                        : budget.daysLeft === 1
+                          ? `${rupees(budget.left)} of the budget left on the last day of the month.`
+                          : `${rupees(budget.left)} of the budget left, about ${rupees(budget.perDay ?? 0)} a day.`}
+                </p>
+            )}
+            {spent.length > 0 && (
+                <div className="mt-2">
+                    {spent.map((entry) => (
+                        <EntryRow
+                            key={entry.id}
+                            entry={entry}
+                            onOpen={() => setEditing(entry)}
+                        />
+                    ))}
+                </div>
+            )}
+            {editing && (
+                <Sheet title="Edit expense" onClose={() => setEditing(null)}>
+                    <EntryForm
+                        kind={editing.kind}
+                        entry={editing}
+                        onDone={() => setEditing(null)}
+                    />
+                </Sheet>
+            )}
+        </section>
+    );
+}
+
 export default function Today(props: Props) {
-    const { date, today, priority, goals, tasks, week } = props;
+    const { date, today, priority, goals, tasks, week, spent, budget } = props;
     const { auth } = usePage().props;
     const [open, setOpen] = useState<Task | null>(null);
     const isToday = date === today;
@@ -178,11 +248,11 @@ export default function Today(props: Props) {
             <Head title={isToday ? 'Today' : formatDay(date)} />
 
             <div className="absolute inset-x-0 top-0 h-[34rem] overflow-hidden sky md:h-[36rem]">
-                <MountainScene total={total} done={done} />
+                <HillScene total={total} done={done} />
             </div>
 
             <div className="relative mx-auto max-w-6xl px-4 md:px-6">
-                <header className="flex h-[31.5rem] flex-col items-start gap-3 pt-5 md:h-[33rem] md:pt-8">
+                <header className="flex h-[31.5rem] flex-col items-start gap-3 pt-5 md:h-[28rem] md:pt-2">
                     <div className="flex w-full flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center">
                             <Link
@@ -211,7 +281,6 @@ export default function Today(props: Props) {
                                 </Link>
                             )}
                         </div>
-                        <SkySwitch className="hidden md:inline-flex" />
                     </div>
                     <h1 className="max-w-[14ch] font-display text-4xl leading-[1.08] md:text-6xl">
                         {isToday
@@ -221,54 +290,68 @@ export default function Today(props: Props) {
                                   month: 'long',
                               })}
                     </h1>
-                    <p className="max-w-[30ch] md:text-lg">
-                        {climbLine(done, total)}
+                    <p className="mb-1 max-w-[34ch] md:text-lg">
+                        {rideLine(done, total)}
                     </p>
+                    <CaptureLine
+                        key={date}
+                        day={date}
+                        remembered={props.remembered}
+                    />
                 </header>
 
                 <div className="grid items-start gap-4 md:grid-cols-2">
                     <Priority key={date} date={date} priority={priority} />
 
-                    <section className="rounded-3xl p-5 glass md:px-6">
-                        <h2 className="mb-2 font-display text-lg">Tasks</h2>
-                        {tasks.map((task) => (
-                            <TickRow
-                                key={task.id}
-                                title={task.title}
-                                done={task.done_on !== null}
-                                onToggle={() =>
-                                    router.patch(
-                                        updateTask.url(task.id),
-                                        { done: task.done_on === null },
-                                        stay,
-                                    )
-                                }
-                                onOpen={() => setOpen(task)}
-                                aside={
-                                    task.due_on &&
-                                    task.due_on < date &&
-                                    !task.done_on && (
-                                        <span className="shrink-0 text-sm text-late">
-                                            {dueLabel(task.due_on, today)}
-                                        </span>
-                                    )
-                                }
+                    <div className="grid gap-4">
+                        <section className="rounded-3xl p-5 glass md:px-6">
+                            <h2 className="mb-2 font-display text-lg">Tasks</h2>
+                            {tasks.map((task) => (
+                                <TickRow
+                                    key={task.id}
+                                    title={task.title}
+                                    done={task.done_on !== null}
+                                    onToggle={() =>
+                                        router.patch(
+                                            updateTask.url(task.id),
+                                            { done: task.done_on === null },
+                                            stay,
+                                        )
+                                    }
+                                    onOpen={() => setOpen(task)}
+                                    aside={
+                                        task.due_on &&
+                                        task.due_on < date &&
+                                        !task.done_on && (
+                                            <span className="shrink-0 text-sm text-late">
+                                                {dueLabel(task.due_on, today)}
+                                            </span>
+                                        )
+                                    }
+                                />
+                            ))}
+                            <div className="mt-2">
+                                <AddLine
+                                    key={date}
+                                    label="New task"
+                                    placeholder={
+                                        isToday
+                                            ? 'Add a task for today'
+                                            : 'Add a task for this day'
+                                    }
+                                    url={storeTask.url()}
+                                    extra={{ due_on: date }}
+                                />
+                            </div>
+                        </section>
+                        {date <= today && (
+                            <DayMoney
+                                spent={spent}
+                                budget={budget}
+                                isToday={isToday}
                             />
-                        ))}
-                        <div className="mt-2">
-                            <AddLine
-                                key={date}
-                                label="New task"
-                                placeholder={
-                                    isToday
-                                        ? 'Add a task for today'
-                                        : 'Add a task for this day'
-                                }
-                                url={storeTask.url()}
-                                extra={{ due_on: date }}
-                            />
-                        </div>
-                    </section>
+                        )}
+                    </div>
 
                     <div className="grid gap-4">
                         <section className="rounded-3xl p-5 glass md:px-6">

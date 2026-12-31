@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\DayGoal;
 use App\Models\DayPriority;
+use App\Models\Entry;
 use App\Models\Task;
+use App\Support\MonthMoney;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +32,13 @@ class TodayController extends Controller
             'goals' => $goals->map->only(['id', 'title', 'done'])->values(),
             'tasks' => $tasks->map->forPage()->values(),
             'week' => $this->week($day, $today),
+            'spent' => Entry::where('happened_on', $day->toDateString())->where('kind', 'expense')
+                ->orderByDesc('id')->get()->map->forPage()->values(),
+            // How earlier notes were filed, so the same words need no choosing again.
+            'remembered' => (object) Entry::whereNotNull('note')->whereNotNull('category_id')
+                ->orderByDesc('id')->limit(300)->get(['note', 'category_id'])->reverse()
+                ->mapWithKeys(fn (Entry $entry) => [mb_strtolower($entry->note) => $entry->category_id])->all(),
+            'budget' => (new MonthMoney($request->user(), $day))->forPage(),
         ]);
     }
 

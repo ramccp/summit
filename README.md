@@ -1,6 +1,8 @@
 # Summit
 
-A private place to track your day: a top priority, goals, tasks and how the week is going. Money, habits, rent and loans come in later stages.
+A private place to track your day and your money: a top priority, goals, tasks, expenses, income, accounts and monthly budgets. Rent, loans, habits and long goals come in later stages.
+
+On Today, one line takes anything: `250 dosa` is an expense, `call the plumber tomorrow` is a task.
 
 Laravel 13, Inertia 3, React 19, Tailwind 4. Needs PHP 8.3 and Node 22 or later.
 
@@ -17,6 +19,10 @@ The second command prints a one-time link that creates the owner account. The ow
 ## Privacy
 
 Models that hold a member's records use `App\Models\Concerns\BelongsToUser`, which limits every query to the signed-in member. Someone else's record is a 404, for the owner too. `tests/Feature/PrivacyTest.php` checks this; every new model with member data needs the trait and a case there.
+
+## Money
+
+Every amount is stored in whole paise (`App\Support\Money`). Moving money between accounts, including paying off a card, is not spending. A budget limit holds from its month onward until a later month changes it. Bill photos are kept in `storage/app/private/bills` and only sent to their owner; phone photos are made smaller in the browser first. PHP's `upload_max_filesize` limits PDF bills.
 
 ## Checks
 

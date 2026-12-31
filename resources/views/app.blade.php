@@ -17,7 +17,7 @@
         </script>
 
         <style>
-            html { background-color: #cfe0cf; }
+            html { background-color: #dbe8dd; }
             html.dark { background-color: #191b1e; }
         </style>
 

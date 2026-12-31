@@ -1,89 +1,129 @@
 import { router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
+import Choice from '@/components/choice';
+import EntryForm from '@/components/entry-form';
+import Sheet from '@/components/sheet';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { store as storeGoal } from '@/routes/goals';
 import { store as storeTask } from '@/routes/tasks';
 
-/** The phone's + button. Adds to the day on screen, or to today elsewhere. */
-export default function QuickAdd({
-    open,
-    onOpenChange,
+export type AddKind = 'expense' | 'income' | 'transfer' | 'task' | 'goal';
+
+export type Draft = {
+    amount: string;
+    note: string;
+    happened_on: string;
+    category_id: number | null;
+};
+
+export type Adding = { kind: AddKind; draft?: Draft };
+
+export const QuickAddContext = createContext<
+    (kind: AddKind, draft?: Draft) => void
+>(() => {});
+
+/** Opens the add sheet from anywhere on a page. */
+export const useQuickAdd = () => useContext(QuickAddContext);
+
+const kinds: { value: AddKind; label: string }[] = [
+    { value: 'expense', label: 'Spent' },
+    { value: 'income', label: 'Received' },
+    { value: 'transfer', label: 'Moved' },
+    { value: 'task', label: 'Task' },
+    { value: 'goal', label: 'Goal' },
+];
+
+function ToDo({
+    kind,
+    day,
+    onDone,
 }: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+    kind: 'task' | 'goal';
+    day: string;
+    onDone: () => void;
 }) {
-    const { props } = usePage<{ date?: string; today?: string }>();
     const [title, setTitle] = useState('');
-    const [kind, setKind] = useState<'task' | 'goal'>('task');
     const [busy, setBusy] = useState(false);
-    // Without a day from the server, use the phone's own calendar.
-    const day =
-        props.date ?? props.today ?? new Date().toLocaleDateString('en-CA');
-
-    const save = (event: React.FormEvent) => {
-        event.preventDefault();
-
-        if (!title.trim()) {
-            return;
-        }
-
-        router.post(
-            kind === 'task' ? storeTask.url() : storeGoal.url(),
-            kind === 'task' ? { title, due_on: day } : { title, day },
-            {
-                preserveScroll: true,
-                onStart: () => setBusy(true),
-                onFinish: () => setBusy(false),
-                onSuccess: () => {
-                    setTitle('');
-                    onOpenChange(false);
-                },
-            },
-        );
-    };
+    const task = kind === 'task';
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent
-                aria-describedby={undefined}
-                className="top-auto bottom-3 translate-y-0 rounded-3xl sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2"
-            >
-                <DialogTitle className="font-display text-xl font-normal">
-                    Add to the day
-                </DialogTitle>
-                <form onSubmit={save} className="grid gap-4">
-                    <div className="grid grid-cols-2 gap-2">
-                        {(['task', 'goal'] as const).map((option) => (
-                            <button
-                                key={option}
-                                type="button"
-                                aria-pressed={kind === option}
-                                onClick={() => setKind(option)}
-                                className="h-11 rounded-xl border border-input focus-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                            >
-                                {option === 'task' ? 'Task' : 'Goal'}
-                            </button>
-                        ))}
-                    </div>
-                    <Input
-                        autoFocus
-                        value={title}
-                        maxLength={200}
-                        aria-label={kind === 'task' ? 'Task' : 'Goal'}
-                        placeholder={
-                            kind === 'task'
-                                ? 'Pay the electricity bill'
-                                : 'Walk 6,000 steps'
-                        }
-                        onChange={(event) => setTitle(event.target.value)}
-                    />
-                    <Button size="lg" disabled={busy || !title.trim()}>
-                        {kind === 'task' ? 'Add task' : 'Add goal'}
-                    </Button>
-                </form>
-            </DialogContent>
-        </Dialog>
+        <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+                event.preventDefault();
+
+                if (title.trim()) {
+                    router.post(
+                        task ? storeTask.url() : storeGoal.url(),
+                        task ? { title, due_on: day } : { title, day },
+                        {
+                            preserveScroll: true,
+                            preserveState: true,
+                            onStart: () => setBusy(true),
+                            onFinish: () => setBusy(false),
+                            onSuccess: onDone,
+                        },
+                    );
+                }
+            }}
+        >
+            <Input
+                autoFocus
+                value={title}
+                maxLength={200}
+                aria-label={task ? 'Task' : 'Goal'}
+                placeholder={
+                    task ? 'Pay the electricity bill' : 'Walk 6,000 steps'
+                }
+                onChange={(event) => setTitle(event.target.value)}
+            />
+            <Button size="lg" disabled={busy || !title.trim()}>
+                {task ? 'Add task' : 'Add goal'}
+            </Button>
+        </form>
+    );
+}
+
+/** The + button. Uses the day on screen, or today elsewhere. */
+export default function QuickAdd({
+    start,
+    onClose,
+}: {
+    start: Adding;
+    onClose: () => void;
+}) {
+    const { props } = usePage<{ date?: string }>();
+    const [kind, setKind] = useState(start.kind);
+    const today = props.money?.today ?? new Date().toLocaleDateString('en-CA');
+    const day = props.date ?? today;
+
+    return (
+        <Sheet title="Add" onClose={onClose}>
+            <div role="group" aria-label="What to add" className="flex gap-1.5">
+                {kinds.map((option) => (
+                    <Choice
+                        key={option.value}
+                        picked={kind === option.value}
+                        onPick={() => setKind(option.value)}
+                        className="flex-auto px-1.5"
+                    >
+                        {option.label}
+                    </Choice>
+                ))}
+            </div>
+            {kind === 'task' || kind === 'goal' ? (
+                <ToDo key={kind} kind={kind} day={day} onDone={onClose} />
+            ) : (
+                <EntryForm
+                    key={kind}
+                    kind={kind}
+                    draft={start.draft}
+                    // Money can only have moved today or earlier.
+                    day={day > today ? today : day}
+                    onDone={onClose}
+                />
+            )}
+        </Sheet>
     );
 }
