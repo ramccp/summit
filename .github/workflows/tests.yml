@@ -34,5 +34,28 @@ jobs:
       - name: Setup Application
         run: composer setup
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Format and lint
+        run: npm run check
+
+      - name: Type check the pages
+        run: npm run types:check
+
+      - name: Test the readers
+        run: npm test
+
+      - name: PHP style
+        run: composer lint:check
+
+      - name: PHP types
+        run: composer types:check
+
+      - name: PHP tests
+        run: php artisan test --log-junit=junit.xml
+
+      # Names the failing tests on the run's own page.
+      - name: Say what failed
+        if: failure() && hashFiles('junit.xml') != ''
+        run: |
+          php -r 'foreach (simplexml_load_file("junit.xml")->xpath("//testcase[failure or error]") as $case) {
+              echo "::error title=", $case["name"], "::", str_replace("\n", "%0A", substr(trim($case->failure . $case->error), 0, 900)), "\n";
+          }'
