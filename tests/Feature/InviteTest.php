@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Fortify\CreateNewUser;
 use App\Models\Invite;
 use App\Models\Setting;
 use App\Models\User;
@@ -84,5 +85,13 @@ class InviteTest extends TestCase
         $this->get(route('members.index'))->assertOk();
         $this->post(route('members.invite'), ['label' => 'Friend'])->assertRedirect(route('members.index'));
         $this->assertDatabaseHas('invites', ['label' => 'Friend', 'makes_admin' => false]);
+    }
+
+    public function test_an_old_or_unknown_time_zone_name_never_blocks_joining()
+    {
+        $zone = new \ReflectionMethod(CreateNewUser::class, 'timezone');
+        $read = fn (?string $name) => $zone->invoke(app(CreateNewUser::class), $name);
+
+        $this->assertSame(['Asia/Kolkata', 'Asia/Kolkata', 'Asia/Kolkata', 'Europe/London'], [$read('Asia/Calcutta'), $read('Mars/Base'), $read(null), $read('Europe/London')]);
     }
 }

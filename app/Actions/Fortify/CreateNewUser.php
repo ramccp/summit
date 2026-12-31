@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use App\Models\Invite;
 use App\Models\Setting;
 use App\Models\User;
+use DateTimeZone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -35,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-            'timezone' => ['nullable', 'timezone:all_with_bc'],
+            'timezone' => ['nullable', 'string', 'max:64'],
         ])->validate();
 
         return DB::transaction(function () use ($input): User {
@@ -56,7 +57,7 @@ class CreateNewUser implements CreatesNewUsers
                 'name' => $input['name'],
                 'email' => $input['email'],
                 'password' => $input['password'],
-                'timezone' => $input['timezone'] ?? 'Asia/Kolkata',
+                'timezone' => $this->timezone($input['timezone'] ?? null),
             ]);
             $user->is_admin = (bool) $invite?->makes_admin;
             // Someone invited in person does not also need to confirm by email.
@@ -68,5 +69,14 @@ class CreateNewUser implements CreatesNewUsers
 
             return $user;
         });
+    }
+
+    /**
+     * Browsers still call India "Asia/Calcutta", a name many Linux servers do
+     * not know. An odd zone must never stop someone from joining.
+     */
+    private function timezone(?string $zone): string
+    {
+        return in_array($zone, DateTimeZone::listIdentifiers(), true) ? $zone : 'Asia/Kolkata';
     }
 }
